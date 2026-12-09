@@ -4612,56 +4612,20 @@
      (next frames, then ~120/350/800ms, and once more on window load). Each
      repeat first checks the reader is still on this post's view. */
   var scrollTimers = [];
-  function scrollToArticle(id){
-    var slug = slugFor(id);
+  var sectionScrollTimers = [];
+  function scrollToTop(){
     scrollTimers.forEach(function(t){ clearTimeout(t); });
     scrollTimers = [];
-    function jump(){
-      if (!lastRoute || lastRoute.view !== 'post' || lastRoute.id !== id) return;
-      var target = document.getElementById(slug) || document.getElementById(id);
-      if (!target) return;
-      var html = document.documentElement;
-      var prevBehavior = html.style.scrollBehavior;
-      html.style.scrollBehavior = 'auto';
-      var y = target.getBoundingClientRect().top + (window.pageYOffset || html.scrollTop || 0) - 84;
-      window.scrollTo(0, y > 0 ? y : 0);
-      html.style.scrollBehavior = prevBehavior;
-    }
-    jump();
-    if (window.requestAnimationFrame) window.requestAnimationFrame(function(){ window.requestAnimationFrame(jump); });
-    [120, 350, 800].forEach(function(ms){ scrollTimers.push(setTimeout(jump, ms)); });
-  }
-
-  /* Land on a section view itself, never the page top. The section branches
-     used to call window.scrollTo(0,0): on a phone the masthead fills the
-     whole first screen, so tapping 'Subscribe via RSS' (or Archive,
-     Glossary, a category) showed only the masthead and looked like nothing
-     but a jump to the top — the RSS heading sat a full screen below. So
-     section views get the same treatment as articles: jump by explicit
-     offset to the view's own anchor/container, smooth-scroll CSS off, and
-     repeat the jump as the layout settles and after the hash written by the
-     click handler triggers the browser's own fragment jump (which now
-     agrees, because the canonical fragment is that anchor's own id). Each
-     repeat first checks the reader is still on this view. */
-  var sectionScrollTimers = [];
-  function scrollToSection(view, elId){
     sectionScrollTimers.forEach(function(t){ clearTimeout(t); });
     sectionScrollTimers = [];
-    function jump(){
-      if (!lastRoute || lastRoute.view !== view) return;
-      var target = document.getElementById(elId) || document.getElementById(relFor(lastRoute));
-      if (!target) { window.scrollTo(0,0); return; }
-      var html = document.documentElement;
-      var prevBehavior = html.style.scrollBehavior;
-      html.style.scrollBehavior = 'auto';
-      var y = target.getBoundingClientRect().top + (window.pageYOffset || html.scrollTop || 0) - 84;
-      window.scrollTo(0, y > 0 ? y : 0);
-      html.style.scrollBehavior = prevBehavior;
-    }
-    jump();
-    if (window.requestAnimationFrame) window.requestAnimationFrame(function(){ window.requestAnimationFrame(jump); });
-    [120, 350, 800].forEach(function(ms){ sectionScrollTimers.push(setTimeout(jump, ms)); });
+    var html = document.documentElement;
+    var prevBehavior = html.style.scrollBehavior;
+    html.style.scrollBehavior = 'auto';
+    window.scrollTo(0,0);
+    html.style.scrollBehavior = prevBehavior;
   }
+  function scrollToArticle(id){ scrollToTop(); }
+  function scrollToSection(view, elId){ scrollToTop(); }
   /* Which element a section view (or the home 'today' target) lands on. */
   function sectionElFor(route){
     if (!route) return null;
@@ -4707,7 +4671,8 @@
          which re-applies this same route and re-scrolls; when the hash is
          already '#slug' nothing is written, so there is no loop. */
       if (window.location.hash !== '#' + slugFor(route.id)) {
-        try { window.location.hash = slugFor(route.id); } catch (e) { /* the view already switched */ }
+        try { window.history.pushState(null, '', window.location.pathname + window.location.search + '#' + slugFor(route.id)); } catch (e) { /* the view already switched */ }
+        scrollToTop();
       }
     } else if (route.view === 'category') {
       document.body.setAttribute('data-view','category');
@@ -4796,7 +4761,8 @@
        too, instead of finding no '#/...' element and jumping to the top. */
     else targetHash = '#' + relFor(route);
     if (targetHash && window.location.hash !== targetHash) {
-      try { window.location.hash = targetHash.slice(1); } catch (err) { /* the view already switched */ }
+      try { window.history.pushState(null, '', window.location.pathname + window.location.search + targetHash); } catch (err) { /* the view already switched */ }
+      scrollToTop();
     } else if (route.view === 'home' && !route.today && window.location.hash) {
       try { window.history.pushState(null, '', window.location.pathname + window.location.search); }
       catch (err) { try { window.location.hash = ''; } catch (e) { /* the view already switched */ } }
