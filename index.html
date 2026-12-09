@@ -1036,7 +1036,7 @@
 <header>
   <div class="masthead">
     <div class="masthead-inner">
-      <a class="masthead-home" href="#/today" aria-label="Willets Point Digest home">
+      <a class="masthead-home" href="./" aria-label="Willets Point Digest home">
         <svg class="diamond-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
           <rect x="22" y="22" width="56" height="56" rx="4" transform="rotate(45 50 50)" fill="none" stroke="#ffffff" stroke-width="4"/>
           <circle cx="50" cy="24" r="5.5" fill="#ffffff"/>
@@ -4745,6 +4745,10 @@
       if (route.today) {
         scrollToSection('home', sectionElFor(route));
       } else {
+        scrollTimers.forEach(function(t){ clearTimeout(t); });
+        scrollTimers = [];
+        sectionScrollTimers.forEach(function(t){ clearTimeout(t); });
+        sectionScrollTimers = [];
         window.scrollTo(0,0);
       }
     }
@@ -4789,6 +4793,10 @@
     else targetHash = '#' + relFor(route);
     if (targetHash && window.location.hash !== targetHash) {
       try { window.location.hash = targetHash.slice(1); } catch (err) { /* the view already switched */ }
+    } else if (route.view === 'home' && !route.today && window.location.hash) {
+      try { window.history.pushState(null, '', window.location.pathname + window.location.search); }
+      catch (err) { try { window.location.hash = ''; } catch (e) { /* the view already switched */ } }
+      window.scrollTo(0,0);
     }
   });
   window.addEventListener('popstate', function(){ applyRoute(); });
