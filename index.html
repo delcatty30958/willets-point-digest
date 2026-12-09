@@ -83,6 +83,8 @@
     padding:7px 20px 8px;
   }
   .masthead-inner{ max-width:1080px; margin:0 auto; display:flex; gap:12px; align-items:center; }
+  .masthead-home{ display:flex; gap:12px; align-items:center; color:inherit; text-decoration:none; }
+  .masthead-home:focus-visible{ outline:2px solid var(--orange); outline-offset:3px; }
   .diamond-mark{ flex:0 0 auto; width:34px; height:34px; }
   .masthead h1{
     font-family:"Barlow Condensed",sans-serif; font-weight:700;
@@ -1034,15 +1036,17 @@
 <header>
   <div class="masthead">
     <div class="masthead-inner">
-      <svg class="diamond-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-        <rect x="22" y="22" width="56" height="56" rx="4" transform="rotate(45 50 50)" fill="none" stroke="#ffffff" stroke-width="4"/>
-        <circle cx="50" cy="24" r="5.5" fill="#ffffff"/>
-        <circle cx="76" cy="50" r="5.5" fill="#ffffff"/>
-        <circle cx="24" cy="50" r="5.5" fill="#ffffff"/>
-        <path d="M42 68 L58 68 L54 80 L46 80 Z" fill="#ff5910"/>
-        <circle cx="50" cy="50" r="4" fill="#ff5910"/>
-      </svg>
-      <h1>Willets Point <span class="digest-word">Digest</span></h1>
+      <a class="masthead-home" href="#/today" aria-label="Willets Point Digest home">
+        <svg class="diamond-mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+          <rect x="22" y="22" width="56" height="56" rx="4" transform="rotate(45 50 50)" fill="none" stroke="#ffffff" stroke-width="4"/>
+          <circle cx="50" cy="24" r="5.5" fill="#ffffff"/>
+          <circle cx="76" cy="50" r="5.5" fill="#ffffff"/>
+          <circle cx="24" cy="50" r="5.5" fill="#ffffff"/>
+          <path d="M42 68 L58 68 L54 80 L46 80 Z" fill="#ff5910"/>
+          <circle cx="50" cy="50" r="4" fill="#ff5910"/>
+        </svg>
+        <h1>Willets Point <span class="digest-word">Digest</span></h1>
+      </a>
       <p class="masthead-meta">Tue, Dec 8, 2026 <span class="mm-sep">&bull;</span> Flushing, Queens</p>
     </div>
   </div>
